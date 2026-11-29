@@ -1,4 +1,6 @@
-# Assistentino
+# Buppy
+
+Il nome tecnico resta `assistentino` (cartella, indirizzo REST, intestazione della chiave, zip della release): così i siti già collegati continuano ad aggiornarsi e a rispondere a Colibri.
 
 Plugin WordPress che espone a Colibri, in sola lettura e con una chiave, lo stato del sito:
 
@@ -18,7 +20,7 @@ Se la chiave manca o è sbagliata, risponde 404 come se l'indirizzo non esistess
 ## Installazione su un sito
 
 1. Plugin → Aggiungi nuovo → Carica plugin, con `assistentino.zip` dall'ultima release.
-2. Strumenti → Assistentino → «Genera la chiave».
+2. Strumenti → Buppy → «Genera la chiave».
 3. Copia la chiave, che viene mostrata una volta sola, e incollala in Colibri nella pagina del sito.
 
 ## Prima pubblicazione su GitHub

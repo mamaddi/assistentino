@@ -1,6 +1,6 @@
 <?php
 /**
- * Pagina Strumenti → Assistentino: genera, mostra una sola volta e revoca la chiave.
+ * Pagina Strumenti → Buppy: genera, mostra una sola volta e revoca la chiave.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 add_action( 'admin_menu', function () {
-	add_management_page( 'Assistentino', 'Assistentino', 'manage_options', 'assistentino', 'assistentino_pagina' );
+	add_management_page( 'Buppy', 'Buppy', 'manage_options', 'assistentino', 'assistentino_pagina' );
 } );
 
 add_filter( 'plugin_action_links_' . plugin_basename( ASSISTENTINO_FILE ), function ( $links ) {
@@ -60,7 +60,7 @@ function assistentino_pagina() {
 	$endpoint  = rest_url( 'assistentino/v1/stato' );
 	?>
 	<div class="wrap">
-		<h1 style="display:flex;align-items:center;gap:.5rem"><img src="<?php echo esc_url( plugins_url( 'assets/icon.svg', ASSISTENTINO_FILE ) ); ?>" alt="" width="40" height="40" style="border-radius:8px">Assistentino</h1>
+		<h1 style="display:flex;align-items:center;gap:.5rem"><img src="<?php echo esc_url( plugins_url( 'assets/icon.svg', ASSISTENTINO_FILE ) ); ?>" alt="" width="40" height="40" style="border-radius:8px">Buppy</h1>
 		<p>Permette a Colibri di leggere lo stato di questo sito: versioni di WordPress e PHP, tema, plugin installati e aggiornamenti disponibili. Non può modificare niente.</p>
 
 		<?php if ( isset( $_GET['revocata'] ) ) : ?>

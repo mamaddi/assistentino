@@ -90,7 +90,7 @@ add_filter( 'plugins_api', function ( $result, $action, $args ) {
 	}
 	$r = assistentino_release();
 	return (object) array(
-		'name'          => 'Assistentino',
+		'name'          => 'Buppy',
 		'slug'          => 'assistentino',
 		'version'       => $r ? $r['version'] : ASSISTENTINO_VERSION,
 		'author'        => 'Maddalena',
