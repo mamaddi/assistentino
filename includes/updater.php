@@ -4,7 +4,8 @@
  *
  * Grazie all'intestazione "Update URI: https://github.com/…" WordPress non cerca il plugin
  * su wordpress.org e chiede a noi, con il filtro update_plugins_github.com (WP 5.8+).
- * Ogni release deve avere allegato "assistentino.zip" (lo prepara l'azione GitHub).
+ * Ogni release ha allegati "buppy.zip" e "assistentino.zip", uguali (li prepara l'azione GitHub):
+ * si usa il primo che c'è; assistentino.zip resta per i siti con Buppy fino alla 1.0.4.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -38,7 +39,7 @@ function assistentino_release() {
 		if ( is_array( $body ) && ! empty( $body['tag_name'] ) ) {
 			$package = '';
 			foreach ( (array) ( $body['assets'] ?? array() ) as $asset ) {
-				if ( isset( $asset['name'], $asset['browser_download_url'] ) && 'assistentino.zip' === $asset['name'] ) {
+				if ( isset( $asset['name'], $asset['browser_download_url'] ) && in_array( $asset['name'], array( 'buppy.zip', 'assistentino.zip' ), true ) ) {
 					$package = $asset['browser_download_url'];
 					break;
 				}

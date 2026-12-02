@@ -1,5 +1,6 @@
-# Pubblicando un tag "v1.0.1" crea la release con allegato assistentino.zip,
-# che è quello che i siti scaricano per aggiornarsi.
+# Pubblicando un tag "v1.0.1" crea la release con allegati buppy.zip (da scaricare per installarlo)
+# e assistentino.zip (stesso contenuto: lo cercano i siti con Buppy fino alla 1.0.4 per aggiornarsi).
+# Dentro lo zip la cartella resta "assistentino", così WordPress lo riconosce come lo stesso plugin.
 name: Release
 
 on:
@@ -27,9 +28,13 @@ jobs:
           [ "$TAG" = "$HEAD" ] && [ "$TAG" = "$CONST" ]
 
       - name: Prepara lo zip
-        run: zip -r assistentino.zip assistentino -x "assistentino/.git/*" "assistentino/.github/*" "assistentino/README.md" "assistentino/.gitignore"
+        run: |
+          zip -r buppy.zip assistentino -x "assistentino/.git/*" "assistentino/.github/*" "assistentino/README.md" "assistentino/.gitignore"
+          cp buppy.zip assistentino.zip
 
       - uses: softprops/action-gh-release@v2
         with:
-          files: assistentino.zip
+          files: |
+            buppy.zip
+            assistentino.zip
           generate_release_notes: true

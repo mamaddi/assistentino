@@ -19,7 +19,7 @@ Se la chiave manca o è sbagliata, risponde 404 come se l'indirizzo non esistess
 
 ## Installazione su un sito
 
-1. Plugin → Aggiungi nuovo → Carica plugin, con `assistentino.zip` dall'ultima release.
+1. Plugin → Aggiungi nuovo → Carica plugin, con `buppy.zip` dall'ultima release.
 2. Strumenti → Buppy → «Genera la chiave».
 3. Copia la chiave, che viene mostrata una volta sola, e incollala in Colibri nella pagina del sito.
 
@@ -28,7 +28,7 @@ Se la chiave manca o è sbagliata, risponde 404 come se l'indirizzo non esistess
 1. Crea il repository **pubblico** `assistentino` su GitHub.
 2. In `assistentino.php` sostituisci `OWNER/assistentino` con `utente/assistentino` in **due** punti: l'intestazione `Update URI` e la costante `ASSISTENTINO_GITHUB_REPO`.
 3. Fai il push.
-4. Crea il tag `v1.0.0` e fai il push del tag. L'azione GitHub crea la release con `assistentino.zip`.
+4. Crea il tag `v1.0.0` e fai il push del tag. L'azione GitHub crea la release con `buppy.zip` e `assistentino.zip` (uguali; il secondo serve ai siti con Buppy fino alla 1.0.4 per aggiornarsi).
 
 ## Nuova versione
 
