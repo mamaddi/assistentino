@@ -39,7 +39,7 @@ add_filter( 'rest_authentication_errors', function ( $result ) {
 function assistentino_richiesta_di_colibri() {
 	$uri   = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
 	$route = isset( $GLOBALS['wp']->query_vars['rest_route'] ) ? (string) $GLOBALS['wp']->query_vars['rest_route'] : '';
-	if ( false === strpos( $route . ' ' . rawurldecode( $uri ), '/assistentino/v1/stato' ) ) {
+	if ( false === strpos( $route . ' ' . rawurldecode( $uri ), '/assistentino/v1/' ) ) {
 		return false;
 	}
 	$hash = (string) get_option( 'assistentino_key_hash', '' );
@@ -130,6 +130,8 @@ function assistentino_stato() {
 	$response = rest_ensure_response( array(
 		'assistentino' => ASSISTENTINO_VERSION,
 		'home'         => home_url( '/' ),
+		// aggiornamento dei plugin da Colibri: acceso dalla pagina Strumenti → Buppy
+		'aggiornabile' => (bool) get_option( 'assistentino_aggiornamenti', false ),
 		'wordpress'    => array(
 			'version' => $wp_version,
 			'update'  => $core_new,

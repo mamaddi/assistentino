@@ -46,6 +46,17 @@ add_action( 'admin_post_assistentino_revoca', function () {
 	exit;
 } );
 
+// accende/spegne gli aggiornamenti dei plugin richiesti da Colibri (di default: spenti)
+add_action( 'admin_post_assistentino_aggiornamenti', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Permesso negato.' );
+	}
+	check_admin_referer( 'assistentino_aggiornamenti' );
+	update_option( 'assistentino_aggiornamenti', isset( $_POST['attiva'] ) ? 1 : 0, false );
+	wp_safe_redirect( admin_url( 'tools.php?page=assistentino&agg=' . ( isset( $_POST['attiva'] ) ? 'on' : 'off' ) ) );
+	exit;
+} );
+
 function assistentino_pagina() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
@@ -55,9 +66,10 @@ function assistentino_pagina() {
 	if ( $nuova ) {
 		delete_transient( $tkey );
 	}
-	$ha_chiave = '' !== (string) get_option( 'assistentino_key_hash', '' );
-	$data      = (string) get_option( 'assistentino_key_date', '' );
-	$endpoint  = rest_url( 'assistentino/v1/stato' );
+	$ha_chiave  = '' !== (string) get_option( 'assistentino_key_hash', '' );
+	$data       = (string) get_option( 'assistentino_key_date', '' );
+	$endpoint   = rest_url( 'assistentino/v1/stato' );
+	$aggiorna_on = assistentino_aggiornamenti_attivi();
 	?>
 	<div class="wrap">
 		<h1 style="display:flex;align-items:center;gap:.5rem"><img src="<?php echo esc_url( plugins_url( 'assets/icon.svg', ASSISTENTINO_FILE ) ); ?>" alt="" width="40" height="40" style="border-radius:8px">Buppy</h1>
@@ -89,7 +101,21 @@ function assistentino_pagina() {
 					<?php endif; ?>
 				</td>
 			</tr>
+			<tr>
+				<th scope="row">Aggiornamenti dei plugin</th>
+				<td>
+					<?php if ( $aggiorna_on ) : ?>
+						<strong style="color:#1a7f37">Attivi</strong>: Colibri può aggiornare i plugin di questo sito.
+					<?php else : ?>
+						Spenti: Colibri legge soltanto. Accendili per aggiornare i plugin da Colibri.
+					<?php endif; ?>
+				</td>
+			</tr>
 		</table>
+
+		<?php if ( isset( $_GET['agg'] ) ) : ?>
+			<div class="notice notice-success is-dismissible"><p><?php echo 'on' === $_GET['agg'] ? 'Aggiornamenti da Colibri attivati.' : 'Aggiornamenti da Colibri disattivati.'; ?></p></div>
+		<?php endif; ?>
 
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;margin-inline-end:1rem">
 			<input type="hidden" name="action" value="assistentino_genera">
@@ -104,6 +130,20 @@ function assistentino_pagina() {
 				<?php submit_button( 'Revoca la chiave', 'delete', 'submit', false, array( 'onclick' => "return confirm('Colibri non potrà più leggere questo sito. Continuare?')" ) ); ?>
 			</form>
 		<?php endif; ?>
+
+		<hr style="margin:1.5rem 0">
+		<h2 style="font-size:1rem">Aggiornamenti dei plugin da Colibri</h2>
+		<p style="max-width:40rem">Di norma Buppy legge soltanto. Se accendi questa opzione, Colibri potrà aggiornare i plugin di questo sito da remoto (con la chiave). Gli aggiornamenti arrivano dai repository ufficiali di WordPress, come dalla Bacheca.</p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="assistentino_aggiornamenti">
+			<?php wp_nonce_field( 'assistentino_aggiornamenti' ); ?>
+			<?php if ( $aggiorna_on ) : ?>
+				<?php submit_button( 'Disattiva gli aggiornamenti da Colibri', 'secondary', 'submit', false ); ?>
+			<?php else : ?>
+				<input type="hidden" name="attiva" value="1">
+				<?php submit_button( 'Attiva gli aggiornamenti da Colibri', 'primary', 'submit', false ); ?>
+			<?php endif; ?>
+		</form>
 	</div>
 	<?php
 }
