@@ -2,14 +2,14 @@
 
 Il nome tecnico resta `assistentino` (cartella, indirizzo REST, intestazione della chiave, zip della release): così i siti già collegati continuano ad aggiornarsi e a rispondere a Colibri.
 
-Plugin WordPress che espone a Colibri, in sola lettura e con una chiave, lo stato del sito:
+Plugin WordPress che espone a Colibri, con una chiave, lo stato del sito:
 
 - versione di WordPress e PHP;
 - tema attivo e tema genitore;
 - plugin installati, con versione, stato attivo e aggiornamento disponibile;
 - plugin in `mu-plugins`.
 
-Non può modificare niente.
+Con la stessa chiave Colibri può aggiornare i plugin del sito (`POST /wp-json/assistentino/v1/aggiorna`, dalla 1.2.0 attivo di default). Da Strumenti → Buppy si può escludere il sito: allora risponde 403. Non può modificare nient'altro.
 
 ## Indirizzo
 

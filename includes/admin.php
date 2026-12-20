@@ -46,7 +46,7 @@ add_action( 'admin_post_assistentino_revoca', function () {
 	exit;
 } );
 
-// accende/spegne gli aggiornamenti dei plugin richiesti da Colibri (di default: spenti)
+// esclude/riammette il sito dagli aggiornamenti dei plugin richiesti da Colibri (di default: attivi)
 add_action( 'admin_post_assistentino_aggiornamenti', function () {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( 'Permesso negato.' );
@@ -73,7 +73,7 @@ function assistentino_pagina() {
 	?>
 	<div class="wrap">
 		<h1 style="display:flex;align-items:center;gap:.5rem"><img src="<?php echo esc_url( plugins_url( 'assets/icon.svg', ASSISTENTINO_FILE ) ); ?>" alt="" width="40" height="40" style="border-radius:8px">Buppy</h1>
-		<p>Permette a Colibri di leggere lo stato di questo sito: versioni di WordPress e PHP, tema, plugin installati e aggiornamenti disponibili. Non può modificare niente.</p>
+		<p>Permette a Colibri di leggere lo stato di questo sito (versioni di WordPress e PHP, tema, plugin installati e aggiornamenti disponibili) e di aggiornarne i plugin. Non può modificare nient'altro.</p>
 
 		<?php if ( isset( $_GET['revocata'] ) ) : ?>
 			<div class="notice notice-success"><p>Chiave revocata: Colibri non può più leggere questo sito.</p></div>
@@ -133,15 +133,16 @@ function assistentino_pagina() {
 
 		<hr style="margin:1.5rem 0">
 		<h2 style="font-size:1rem">Aggiornamenti dei plugin da Colibri</h2>
-		<p style="max-width:40rem">Di norma Buppy legge soltanto. Se accendi questa opzione, Colibri potrà aggiornare i plugin di questo sito da remoto (con la chiave). Gli aggiornamenti arrivano dai repository ufficiali di WordPress, come dalla Bacheca.</p>
+		<p style="max-width:40rem">Con la chiave, Colibri può aggiornare i plugin di questo sito da remoto, come dalla Bacheca: gli aggiornamenti arrivano dalle stesse fonti. Se questo sito va aggiornato solo a mano, escludilo.</p>
+		<p><strong><?php echo $aggiorna_on ? 'Stato: Colibri può aggiornare i plugin.' : 'Stato: sito escluso, Colibri non può aggiornare i plugin.'; ?></strong></p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="assistentino_aggiornamenti">
 			<?php wp_nonce_field( 'assistentino_aggiornamenti' ); ?>
 			<?php if ( $aggiorna_on ) : ?>
-				<?php submit_button( 'Disattiva gli aggiornamenti da Colibri', 'secondary', 'submit', false ); ?>
+				<?php submit_button( 'Escludi questo sito dagli aggiornamenti', 'secondary', 'submit', false ); ?>
 			<?php else : ?>
 				<input type="hidden" name="attiva" value="1">
-				<?php submit_button( 'Attiva gli aggiornamenti da Colibri', 'primary', 'submit', false ); ?>
+				<?php submit_button( 'Riammetti il sito agli aggiornamenti', 'primary', 'submit', false ); ?>
 			<?php endif; ?>
 		</form>
 	</div>

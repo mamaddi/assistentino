@@ -3,9 +3,9 @@
  * Endpoint di scrittura: POST /wp-json/assistentino/v1/aggiorna
  * Aggiorna uno o più plugin (o tutti quelli con un aggiornamento disponibile).
  *
- * È spento di default: funziona solo se nella pagina Strumenti → Buppy è stato acceso
- * «Permetti a Colibri di aggiornare i plugin». Serve comunque la chiave giusta
- * (intestazione X-Assistentino-Key), come per la lettura dello stato.
+ * Dalla 1.2.0 è attivo di default: chi ha la chiave (intestazione X-Assistentino-Key, la stessa
+ * della lettura dello stato) può aggiornare i plugin, come una dashboard centrale.
+ * Dalla pagina Strumenti → Buppy si può escludere il sito: allora risponde 403.
  *
  * Corpo JSON:
  *   { "tutti": true }                      aggiorna tutti i plugin con un aggiornamento
@@ -26,7 +26,7 @@ add_action( 'rest_api_init', function () {
 } );
 
 /**
- * Chiave giusta E interruttore acceso. Altrimenti risponde come se il percorso non esistesse
+ * Chiave giusta E sito non escluso. Altrimenti risponde come se il percorso non esistesse
  * (chiave mancante/sbagliata) o 403 (aggiornamenti non autorizzati su questo sito).
  */
 function assistentino_permesso_aggiorna( WP_REST_Request $request ) {
@@ -45,7 +45,8 @@ function assistentino_permesso_aggiorna( WP_REST_Request $request ) {
 }
 
 function assistentino_aggiornamenti_attivi() {
-	return (bool) get_option( 'assistentino_aggiornamenti', false );
+	// non impostata = attivi (default dalla 1.2.0); 0 = sito escluso da Strumenti → Buppy
+	return (bool) get_option( 'assistentino_aggiornamenti', 1 );
 }
 
 function assistentino_aggiorna( WP_REST_Request $request ) {

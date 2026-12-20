@@ -130,8 +130,8 @@ function assistentino_stato() {
 	$response = rest_ensure_response( array(
 		'assistentino' => ASSISTENTINO_VERSION,
 		'home'         => home_url( '/' ),
-		// aggiornamento dei plugin da Colibri: acceso dalla pagina Strumenti → Buppy
-		'aggiornabile' => (bool) get_option( 'assistentino_aggiornamenti', false ),
+		// aggiornamento dei plugin da Colibri: attivo, salvo sito escluso da Strumenti → Buppy
+		'aggiornabile' => assistentino_aggiornamenti_attivi(),
 		'wordpress'    => array(
 			'version' => $wp_version,
 			'update'  => $core_new,
