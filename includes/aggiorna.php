@@ -8,8 +8,9 @@
  * Dalla pagina Strumenti → Buppy si può escludere il sito: allora risponde 403.
  *
  * Corpo JSON:
- *   { "tutti": true }                      aggiorna tutti i plugin con un aggiornamento
- *   { "plugins": ["dir/file.php", ...] }   aggiorna solo quelli indicati
+ *   { "tutti": true }                      aggiorna tutti i plugin e i temi con un aggiornamento
+ *   { "plugins": ["dir/file.php", ...] }   aggiorna solo i plugin indicati
+ *   { "temi": ["stylesheet", ...] }        aggiorna solo i temi indicati (per stylesheet)
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,6 +52,7 @@ function assistentino_aggiornamenti_attivi() {
 
 function assistentino_aggiorna( WP_REST_Request $request ) {
 	require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	require_once ABSPATH . 'wp-admin/includes/theme.php';
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	require_once ABSPATH . 'wp-admin/includes/misc.php';
 	require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
@@ -111,10 +113,56 @@ function assistentino_aggiorna( WP_REST_Request $request ) {
 			? array_keys( (array) $upd->response ) : array();
 	}
 
+	// --- temi: stessa logica, con Theme_Upgrader ---
+	wp_clean_themes_cache();
+	if ( function_exists( 'wp_update_themes' ) ) {
+		wp_update_themes();
+	}
+	$upd_t         = get_site_transient( 'update_themes' );
+	$disponibili_t = ( is_object( $upd_t ) && ! empty( $upd_t->response ) )
+		? array_keys( (array) $upd_t->response ) : array();
+
+	if ( ! empty( $body['tutti'] ) ) {
+		$da_fare_t = $disponibili_t;
+	} else {
+		$richiesti_t = ( isset( $body['temi'] ) && is_array( $body['temi'] ) ) ? $body['temi'] : array();
+		$da_fare_t   = array_values( array_intersect( $richiesti_t, $disponibili_t ) );
+	}
+
+	$esiti_t = array();
+	if ( $da_fare_t ) {
+		$ver_prima = array();
+		foreach ( $da_fare_t as $slug ) {
+			$t                   = wp_get_theme( $slug );
+			$ver_prima[ $slug ]  = $t->exists() ? (string) $t->get( 'Version' ) : '';
+		}
+		$skin_t     = new Automatic_Upgrader_Skin();
+		$upgrader_t = new Theme_Upgrader( $skin_t );
+		$upgrader_t->bulk_upgrade( $da_fare_t );
+
+		wp_clean_themes_cache();
+		foreach ( $da_fare_t as $slug ) {
+			$t = wp_get_theme( $slug );
+			$da = isset( $ver_prima[ $slug ] ) ? $ver_prima[ $slug ] : '';
+			$a  = $t->exists() ? (string) $t->get( 'Version' ) : '';
+			$esiti_t[ $slug ] = array(
+				'ok'   => ( '' !== $a && $da !== $a ),   // versione cambiata = aggiornato
+				'da'   => $da,
+				'a'    => $a,
+				'nome' => $t->exists() ? wp_strip_all_tags( $t->get( 'Name' ) ) : $slug,
+			);
+		}
+		$upd_t         = get_site_transient( 'update_themes' );
+		$disponibili_t = ( is_object( $upd_t ) && ! empty( $upd_t->response ) )
+			? array_keys( (array) $upd_t->response ) : array();
+	}
+
 	$response = rest_ensure_response( array(
 		'aggiornati'    => $esiti,
-		'nessuno'       => empty( $da_fare ),
-		'restano'       => array_values( $disponibili ),   // plugin ancora da aggiornare
+		'aggiornati_temi' => $esiti_t,
+		'nessuno'       => empty( $da_fare ) && empty( $da_fare_t ),
+		'restano'       => array_values( $disponibili ),     // plugin ancora da aggiornare
+		'restano_temi'  => array_values( $disponibili_t ),   // temi ancora da aggiornare
 		'generated_at'  => gmdate( 'c' ),
 	) );
 	$response->header( 'Cache-Control', 'no-store, private' );
